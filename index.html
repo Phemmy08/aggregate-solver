@@ -3,7 +3,73 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Aggregate Calculator</title>
+ 
+<!-- ═══════════════════════════════════════════
+     PRIMARY SEO
+════════════════════════════════════════════ -->
+<title>Aggregate Calculator 2026/2027 | UTME & O'Level Screening Score</title>
+<meta name="description" content="Calculate your Futa screening aggregate score instantly. Enter your UTME score and O'Level grades to get your 2026/2027 admission aggregate. Fast, accurate, and free." />
+<meta name="keywords" content="aggregate calculator, Futa aggregate calculator, UTME aggregate, post-UTME screening score, O'level aggregate, university admission Nigeria, 2026 2027 admission, JAMB aggregate calculator, screening score calculator" />
+<meta name="author" content="Aggregate Calculator" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+<link rel="canonical" href="https://yourdomain.com/" /><!-- Replace with your actual URL -->
+ 
+<!-- ═══════════════════════════════════════════
+     OPEN GRAPH (Facebook, WhatsApp, LinkedIn)
+════════════════════════════════════════════ -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Aggregate Calculator" />
+<meta property="og:title" content="Aggregate Calculator 2026/2027 | UTME & O'Level Screening Score" />
+<meta property="og:description" content="Calculate futascreening aggregate instantly. Enter your UTME score and five O'Level grades to get your admission screening score for 2026/2027." />
+<meta property="og:url" content="https://yourdomain.com/" /><!-- Replace with your actual URL -->
+<meta property="og:image" content="https://yourdomain.com/og-image.png" /><!-- Replace with your OG image URL -->
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Aggregate Calculator - UTME and O'Level Screening Score Tool" />
+<meta property="og:locale" content="en_NG" />
+ 
+<!-- ═══════════════════════════════════════════
+     TWITTER / X CARD
+════════════════════════════════════════════ -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Aggregate Calculator 2026/2027 | UTME & O'Level Screening Score" />
+<meta name="twitter:description" content="Calculate your university screening aggregate instantly. Enter your UTME score and five O'Level grades to get your 2026/2027 admission score." />
+<meta name="twitter:image" content="https://yourdomain.com/og-image.png" /><!-- Replace with your OG image URL -->
+<meta name="twitter:image:alt" content="Aggregate Calculator - UTME and O'Level Screening Score Tool" />
+ 
+<!-- ═══════════════════════════════════════════
+     GEO & LANGUAGE
+════════════════════════════════════════════ -->
+<meta name="geo.region" content="NG" />
+<meta name="geo.placename" content="Nigeria" />
+<meta name="language" content="English" />
+ 
+<!-- ═══════════════════════════════════════════
+     STRUCTURED DATA (JSON-LD)
+════════════════════════════════════════════ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Aggregate Calculator",
+  "description": "A free tool to calculate your university screening aggregate score using UTME and O'Level grades for the 2026/2027 Nigerian university admission.",
+  "url": "https://yourdomain.com/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "NGN"
+  },
+  "audience": {
+    "@type": "EducationalAudience",
+    "educationalRole": "student"
+  },
+  "inLanguage": "en-NG",
+  "keywords": "aggregate calculator, UTME, O'Level, post-UTME, Nigeria university admission 2026"
+}
+</script>
+ 
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
@@ -13,18 +79,18 @@
     --glow-indigo: rgba(99,102,241,0.35);
     --glow-purple: rgba(168,85,247,0.25);
   }
-
+ 
   * { box-sizing: border-box; }
-
+ 
   body {
     font-family: 'DM Sans', sans-serif;
     background: #08080f;
     min-height: 100vh;
     overflow-x: hidden;
   }
-
+ 
   h1, h2, h3, .font-display { font-family: 'Syne', sans-serif; }
-
+ 
   /* Animated mesh background */
   .bg-mesh {
     position: fixed; inset: 0; z-index: 0; overflow: hidden;
@@ -53,18 +119,18 @@
     animation: drift3 15s ease-in-out infinite alternate;
     z-index: 0;
   }
-
+ 
   @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(80px, 60px) scale(1.1); } }
   @keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-60px, -40px) scale(1.15); } }
   @keyframes drift3 { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-50%,-50%) scale(1.2); } }
-
+ 
   /* Subtle noise texture */
   .noise {
     position: fixed; inset: 0; z-index: 1; pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
     opacity: 0.4;
   }
-
+ 
   /* Glass card */
   .glass-card {
     background: var(--glass);
@@ -72,7 +138,7 @@
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
-
+ 
   /* Input styling */
   .calc-input {
     background: rgba(255,255,255,0.04);
@@ -88,7 +154,7 @@
     box-shadow: 0 0 0 3px rgba(99,102,241,0.15), 0 0 20px rgba(99,102,241,0.1);
   }
   .calc-input option { background: #1e1b2e; color: #e2e8f0; }
-
+ 
   /* Button */
   .btn-primary {
     background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
@@ -104,7 +170,7 @@
   .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(99,102,241,0.4); }
   .btn-primary:active { transform: translateY(0); }
   .btn-primary span { position: relative; z-index: 1; }
-
+ 
   .btn-secondary {
     background: rgba(255,255,255,0.05);
     border: 1px solid rgba(255,255,255,0.12);
@@ -115,7 +181,7 @@
     border-color: rgba(255,255,255,0.2);
     transform: translateY(-1px);
   }
-
+ 
   /* Progress bar */
   .progress-track {
     background: rgba(255,255,255,0.07);
@@ -132,7 +198,7 @@
     width: 0%;
   }
   @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-
+ 
   /* Result card reveal */
   .result-card {
     transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
@@ -143,7 +209,7 @@
     transform: translateY(0);
     opacity: 1;
   }
-
+ 
   /* Stat chips */
   .stat-chip {
     background: rgba(255,255,255,0.04);
@@ -157,7 +223,7 @@
     border-color: rgba(99,102,241,0.3);
     transform: translateY(-2px);
   }
-
+ 
   /* Error shake */
   @keyframes shake {
     0%,100%{transform:translateX(0)}
@@ -167,7 +233,7 @@
     80%{transform:translateX(4px)}
   }
   .shake { animation: shake 0.45s ease; }
-
+ 
   /* Modal */
   .modal-overlay {
     position: fixed; inset: 0; z-index: 100;
@@ -185,7 +251,7 @@
     max-width: 440px; width: 100%;
   }
   .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
-
+ 
   /* Page entry */
   @keyframes fadeUp {
     from { opacity:0; transform:translateY(30px); }
@@ -196,16 +262,16 @@
   .delay-2 { animation-delay: 0.2s; }
   .delay-3 { animation-delay: 0.3s; }
   .delay-4 { animation-delay: 0.45s; }
-
+ 
   /* Label */
   .field-label { color: rgba(203,213,225,0.7); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
-
+ 
   /* Divider line */
   .fancy-divider {
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(99,102,241,0.4), transparent);
   }
-
+ 
   /* Grade badge */
   .grade-badge {
     display: inline-block;
@@ -219,10 +285,10 @@
     color: #a5b4fc;
     font-family: 'Syne', sans-serif;
   }
-
+ 
   /* Score number animation */
   .count-num { font-variant-numeric: tabular-nums; }
-
+ 
   /* Scrollbar */
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
