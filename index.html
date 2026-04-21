@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aggregate Calculator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.09);
+    --glow-indigo: rgba(99,102,241,0.35);
+    --glow-purple: rgba(168,85,247,0.25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #08080f;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display { font-family: 'Syne', sans-serif; }
+
+  /* Animated mesh background */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  }
+  .bg-mesh::before {
+    content: '';
+    position: absolute;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%);
+    top: -200px; left: -200px;
+    animation: drift1 18s ease-in-out infinite alternate;
+  }
+  .bg-mesh::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%);
+    bottom: -100px; right: -100px;
+    animation: drift2 22s ease-in-out infinite alternate;
+  }
+  .bg-mesh-3 {
+    position: fixed;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+    top: 40%; left: 50%; transform: translate(-50%,-50%);
+    animation: drift3 15s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+
+  @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(80px, 60px) scale(1.1); } }
+  @keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-60px, -40px) scale(1.15); } }
+  @keyframes drift3 { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-50%,-50%) scale(1.2); } }
+
+  /* Subtle noise texture */
+  .noise {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  /* Glass card */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  /* Input styling */
+  .calc-input {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    transition: all 0.3s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .calc-input:focus {
+    outline: none;
+    border-color: rgba(99,102,241,0.7);
+    background: rgba(99,102,241,0.06);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15), 0 0 20px rgba(99,102,241,0.1);
+  }
+  .calc-input option { background: #1e1b2e; color: #e2e8f0; }
+
+  /* Button */
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    transition: all 0.3s ease;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, #818cf8, #a78bfa);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(99,102,241,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-1px);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    background: rgba(255,255,255,0.07);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #a78bfa, #60a5fa);
+    background-size: 200% 100%;
+    border-radius: 9999px;
+    transition: width 1.4s cubic-bezier(0.16,1,0.3,1);
+    animation: shimmer 3s linear infinite;
+    width: 0%;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  /* Result card reveal */
+  .result-card {
+    transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  .result-card.visible {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Stat chips */
+  .stat-chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 18px;
+    transition: all 0.3s;
+  }
+  .stat-chip:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(99,102,241,0.3);
+    transform: translateY(-2px);
+  }
+
+  /* Error shake */
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+  .shake { animation: shake 0.45s ease; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease;
+    padding: 16px;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+  .modal-box {
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    max-width: 440px; width: 100%;
+  }
+  .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+
+  /* Page entry */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.45s; }
+
+  /* Label */
+  .field-label { color: rgba(203,213,225,0.7); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
+
+  /* Divider line */
+  .fancy-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(99,102,241,0.4), transparent);
+  }
+
+  /* Grade badge */
+  .grade-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    background: rgba(99,102,241,0.15);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: #a5b4fc;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* Score number animation */
+  .count-num { font-variant-numeric: tabular-nums; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 99px; }
+</style>
+</head>
+<body class="text-slate-200">
+
+<!-- Background -->
+<div class="bg-mesh"></div>
+<div class="bg-mesh-3"></div>
+<div class="noise"></div>
+
+<!-- Main layout -->
+<div class="relative z-10 min-h-screen flex flex-col items-center justify-start py-10 px-4">
+
+  <!-- Header -->
+  <header class="text-center mb-10 fade-up">
+    <div class="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase glass-card text-indigo-300" style="letter-spacing:0.12em;">
+      <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+      2026 / 2027 Admission
+    </div>
+    <h1 class="font-display text-4xl sm:text-5xl font-800 text-white leading-tight mb-2" style="font-weight:800; letter-spacing:-0.02em;">
+      Aggregate<br class="sm:hidden" />
+      <span style="background: linear-gradient(90deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">Calculator</span>
+    </h1>
+    <p class="text-slate-400 text-sm font-light max-w-xs mx-auto leading-relaxed">
+      Calculate your futa screening score instantly and accurately
+    </p>
+  </header>
+
+  <!-- Main card -->
+  <div class="w-full max-w-xl fade-up delay-1">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl" style="box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06) inset;">
+
+      <!-- UTME Score -->
+      <div class="mb-6">
+        <label class="field-label block mb-2">UTME Score</label>
+        <div class="relative">
+          <input
+            id="utme"
+            type="number"
+            min="0" max="400"
+            placeholder="Enter score (0 – 400)"
+            class="calc-input w-full rounded-xl px-4 py-3.5 text-sm pr-16"
+          />
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium pointer-events-none">/ 400</span>
+        </div>
+      </div>
+
+      <div class="fancy-divider mb-6"></div>
+
+      <!-- O'level grades -->
+      <div class="mb-2">
+        <label class="field-label block mb-4">O'Level Grades <span class="text-slate-600 normal-case tracking-normal">(5 subjects)</span></label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="grades-grid">
+          <!-- Subjects rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Error box -->
+      <div id="error-box" class="hidden mt-5 rounded-xl px-4 py-3 text-sm text-red-300 border border-red-500/20" style="background:rgba(239,68,68,0.07);">
+        <span id="error-msg"></span>
+      </div>
+
+      <!-- Buttons -->
+      <div class="mt-7 flex gap-3">
+        <button id="calc-btn" class="btn-primary flex-1 rounded-xl py-3.5 text-sm font-semibold text-white font-display tracking-wide" style="font-family:'Syne',sans-serif;">
+          <span>Calculate Aggregate</span>
+        </button>
+        <button id="reset-btn" class="btn-secondary rounded-xl px-5 py-3.5 text-sm font-medium text-slate-400">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Result card -->
+    <div id="result-card" class="result-card glass-card rounded-3xl mt-5 p-6 sm:p-8 shadow-2xl" style="box-shadow:0 40px 80px rgba(0,0,0,0.4);">
+      <div class="text-xs font-semibold tracking-widest uppercase text-indigo-400 mb-5 font-display" style="font-family:'Syne',sans-serif; letter-spacing:0.1em;">Score Breakdown</div>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="stat-chip">
+          <div class="field-label mb-1">UTME Score</div>
+          <div class="text-xl font-bold text-white count-num" id="res-utme">—</div>
+          <div class="text-xs text-slate-500 mt-0.5">out of 75</div>
+        </div>
+        <div class="stat-chip">
+          <div class="field-label mb-1">O'Level Score</div>
+          <div class="text-xl font-bold text-white count-num" id="res-olevel">—</div>
+          <div class="text-xs text-slate-500 mt-0.5">out of 25</div>
+        </div>
+      </div>
+
+      <div class="fancy-divider mb-6"></div>
+
+      <!-- Final aggregate -->
+      <div class="text-center mb-6">
+        <div class="field-label mb-2">Final Aggregate</div>
+        <div class="font-display text-6xl sm:text-7xl font-800 count-num" id="res-final" style="font-weight:800; letter-spacing:-0.03em; background:linear-gradient(135deg,#818cf8,#c084fc,#60a5fa); -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+          0
+        </div>
+        <div class="text-xs text-slate-500 mt-1">out of 100 points</div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="mb-2 flex justify-between text-xs text-slate-500">
+        <span>0</span><span>Aggregate %</span><span>100</span>
+      </div>
+      <div class="progress-track h-2 mb-1">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="text-right text-xs text-indigo-400 mt-1 font-medium" id="progress-label"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-10 text-center fade-up delay-4 pb-6">
+    <p class="text-xs text-slate-600 mb-1" style="letter-spacing:0.04em;">Built by Phemmy Expert</p>
+    <a id="footer-wa" href="#" target="_blank" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors underline underline-offset-2">
+      Chat with Developer
+    </a>
+  </footer>
+
+</div>
+
+<!-- Modal -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <div class="glass-card rounded-3xl p-7 shadow-2xl text-center" style="box-shadow:0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07) inset;">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-5" style="background:linear-gradient(135deg,rgba(99,102,241,0.25),rgba(168,85,247,0.25));border:1px solid rgba(99,102,241,0.3);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#c084fc"/></linearGradient></defs>
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+
+      <div class="font-display text-5xl font-800 count-num mb-2" id="modal-score" style="font-weight:800;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;"></div>
+      <div class="text-slate-400 text-xs uppercase tracking-widest mb-4" style="letter-spacing:0.12em;">Your Aggregate Score</div>
+
+      <div class="text-white font-semibold font-display text-lg mb-2" style="font-family:'Syne',sans-serif;">Your screening result is ready</div>
+      <p class="text-slate-400 text-sm leading-relaxed mb-7">
+        Join the 2026/2027 aspirant community for updates, cut-off marks, and admission guidance.
+      </p>
+
+      <div class="flex flex-col gap-3">
+        <a id="modal-join" href="#" target="_blank" class="btn-primary block rounded-xl py-3.5 text-sm font-semibold text-white w-full" style="font-family:'Syne',sans-serif;">
+          <span>Join Aspirant Group</span>
+        </a>
+        <a id="modal-wa" href="#" target="_blank" class="btn-secondary block rounded-xl py-3.5 text-sm font-medium text-slate-300 w-full">
+          Chat with Developer
+        </a>
+        <button id="modal-close" class="text-xs text-slate-600 hover:text-slate-400 transition-colors py-2">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const WHATSAPP_NUMBER = '2348109972243'; // Replace with actual number
+const ASPIRANT_GROUP_LINK = 'https://chat.whatsapp.com/FA8iJk02k4kL1UbTVFTtez?mode=gi_t'; // Replace with actual link
+
+const SUBJECTS = [
+  'English Language',
+  'Mathematics',
+  'Subject 3',
+  'Subject 4',
+  'Subject 5',
+];
+
+const VALID_GRADES = ['A1','B2','B3','C4','C5','C6'];
+const INVALID_GRADES = ['D7','E8','F9'];
+const ALL_GRADES = [...VALID_GRADES, ...INVALID_GRADES];
+
+const GRADE_MAP = { A1:80, B2:72, B3:67, C4:62, C5:57, C6:52 };
+
+// ── BUILD GRADE SELECTORS ────────────────────────────────────────────────────
+const grid = document.getElementById('grades-grid');
+
+SUBJECTS.forEach((sub, i) => {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <label class="field-label block mb-1.5">${sub}</label>
+    <select id="grade-${i}" class="calc-input w-full rounded-xl px-4 py-3.5 text-sm appearance-none cursor-pointer">
+      <option value="">Select grade</option>
+      ${ALL_GRADES.map(g => `<option value="${g}">${g}</option>`).join('')}
+    </select>
+  `;
+  grid.appendChild(wrap);
+});
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function getGrades() {
+  return SUBJECTS.map((_, i) => document.getElementById(`grade-${i}`).value);
+}
+
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.classList.remove('hidden');
+  document.getElementById('error-msg').textContent = msg;
+  box.classList.remove('shake');
+  void box.offsetWidth;
+  box.classList.add('shake');
+}
+
+function hideError() {
+  document.getElementById('error-box').classList.add('hidden');
+}
+
+function buildWAMessage(utme, grades, agg) {
+  const gradeStr = SUBJECTS.map((s, i) => `${s}: ${grades[i]}`).join(', ');
+  const msg = `Hi, I just calculated my aggregate on your website.\n\nUTME Score: ${utme}\nO'Level Grades: ${gradeStr}\nAggregate: ${agg.toFixed(2)}\n\nPlease advise me on what to do next.`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+// Animated counter
+function animateCount(el, from, to, decimals = 2, duration = 1200) {
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 4);
+    const val = from + (to - from) * ease;
+    el.textContent = val.toFixed(decimals);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ── CALCULATE ────────────────────────────────────────────────────────────────
+document.getElementById('calc-btn').addEventListener('click', calculate);
+
+function calculate() {
+  hideError();
+  const utme = parseFloat(document.getElementById('utme').value);
+  const grades = getGrades();
+
+  // Validate UTME
+  if (isNaN(utme) || utme < 0 || utme > 400) {
+    showError('Please enter a valid UTME score between 0 and 400.');
+    return;
+  }
+
+  // Validate grades selected
+  if (grades.some(g => !g)) {
+    showError('Please select a grade for all five subjects.');
+    return;
+  }
+
+  // Check for invalid grades
+  const hasInvalid = grades.some(g => INVALID_GRADES.includes(g));
+  if (hasInvalid) {
+    showError('One or more grades (D7, E8, F9) make you ineligible. Only A1–C6 are accepted.');
+    return;
+  }
+
+  // Compute
+  const gradeValues = grades.map(g => GRADE_MAP[g]);
+  const olevelAvg = gradeValues.reduce((a, b) => a + b, 0) / 5;
+  const utmeContrib = (utme / 400) * 75;
+  const olevelContrib = (olevelAvg / 100) * 25;
+  const aggregate = utmeContrib + olevelContrib;
+
+  // Show result card
+  const card = document.getElementById('result-card');
+  card.classList.add('visible');
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  // Animate numbers
+  animateCount(document.getElementById('res-utme'), 0, utmeContrib, 2, 1000);
+  animateCount(document.getElementById('res-olevel'), 0, olevelContrib, 2, 1000);
+  animateCount(document.getElementById('res-final'), 0, aggregate, 2, 1400);
+
+  // Progress bar
+  setTimeout(() => {
+    const fill = document.getElementById('progress-fill');
+    fill.style.width = `${Math.min(aggregate, 100)}%`;
+    document.getElementById('progress-label').textContent = `${aggregate.toFixed(2)}%`;
+  }, 100);
+
+  // WA links
+  const waLink = buildWAMessage(utme, grades, aggregate);
+  document.getElementById('footer-wa').href = waLink;
+
+  // Modal
+  setTimeout(() => {
+    document.getElementById('modal-score').textContent = aggregate.toFixed(2);
+    document.getElementById('modal-wa').href = waLink;
+    document.getElementById('modal-join').href = ASPIRANT_GROUP_LINK;
+    document.getElementById('modal-overlay').classList.add('active');
+  }, 900);
+}
+
+// ── RESET ────────────────────────────────────────────────────────────────────
+document.getElementById('reset-btn').addEventListener('click', () => {
+  document.getElementById('utme').value = '';
+  SUBJECTS.forEach((_, i) => { document.getElementById(`grade-${i}`).value = ''; });
+  hideError();
+
+  const card = document.getElementById('result-card');
+  card.classList.remove('visible');
+
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('progress-label').textContent = '';
+  document.getElementById('res-utme').textContent = '—';
+  document.getElementById('res-olevel').textContent = '—';
+  document.getElementById('res-final').textContent = '0';
+});
+
+// ── MODAL CLOSE ───────────────────────────────────────────────────────────────
+document.getElementById('modal-close').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.remove('active');
+});
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('active');
+  }
+});
+</script>
+</body>
+</html>
